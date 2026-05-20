@@ -91,6 +91,16 @@ public class ParkingFeeCalculator
 
             var fee = totalHours * hourlyRate;
 
+            decimal dailyCap = vehicleType switch
+            {
+                VehicleType.Motorcycle => 4000m,
+                VehicleType.Car => 8000m,
+                VehicleType.SUV => 12000m,
+                _ => 8000m
+            };
+
+            fee = Math.Min(fee, dailyCap);
+
             return new ParkingFeeResult
             {
                 TotalFee = fee
