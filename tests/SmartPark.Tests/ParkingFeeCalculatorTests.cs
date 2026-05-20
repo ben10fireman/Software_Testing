@@ -66,6 +66,23 @@ public void CalculateFee_30Minutes_ReturnsFree()
         // Assert
         Assert.Equal(2000m, result.TotalFee);
     }
+    [Fact]
+    public void CalculateFee_MotorcycleTwoHours_Returns1000()
+    {
+        // Arrange
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(2);
+
+        // Act
+        var result = _calculator.CalculateFee(
+            VehicleType.Motorcycle,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        // Assert
+        Assert.Equal(1000m, result.TotalFee);
+    }
     #endregion
 
     #region Grace Period

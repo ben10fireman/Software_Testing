@@ -62,7 +62,7 @@ public class ParkingFeeCalculator
     {
         // TODO: Implement the 9-step fee calculation using TDD.
         // Write a failing test first (RED), then implement just enough to pass (GREEN).
-             var totalMinutes = (checkOut - checkIn).TotalMinutes;
+          var totalMinutes = (checkOut - checkIn).TotalMinutes;
 
             if (checkOut < checkIn)
             {
@@ -77,7 +77,9 @@ public class ParkingFeeCalculator
                 };
             }
 
-            var totalHours = Math.Ceiling(totalMinutes / 60);
+            var billableMinutes = totalMinutes - 30;
+
+            var totalHours = (int)Math.Ceiling(billableMinutes / 60.0);
 
             decimal hourlyRate = vehicleType switch
             {
@@ -87,7 +89,7 @@ public class ParkingFeeCalculator
                 _ => 1000m
             };
 
-            var fee = (decimal)totalHours * hourlyRate;
+            var fee = totalHours * hourlyRate;
 
             return new ParkingFeeResult
             {
