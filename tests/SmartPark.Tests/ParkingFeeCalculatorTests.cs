@@ -91,6 +91,26 @@ public void CalculateFee_30Minutes_ReturnsFree()
 
     #region Duration Rounding
     // Test how partial hours are rounded for billing
+    [Fact]
+    public void CalculateFee_OneHourOneMinute_RoundsUpToTwoHours()
+    {
+        // Arrange
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+
+        // 2h 31m total
+        // minus 30m grace = 2h 1m billable
+        var checkOut = checkIn.AddHours(2).AddMinutes(31);
+
+        // Act
+        var result = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        // Assert
+        Assert.Equal(3000m, result.TotalFee);
+    }
     #endregion
 
     #region Daily Cap
