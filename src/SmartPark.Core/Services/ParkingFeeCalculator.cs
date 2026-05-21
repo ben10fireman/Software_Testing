@@ -100,6 +100,10 @@ public class ParkingFeeCalculator
             };
 
             fee = Math.Min(fee, dailyCap);
+            if (checkOut.Hour >= 22)
+                {
+                    fee += 2000m;
+                }
 
             return new ParkingFeeResult
             {
