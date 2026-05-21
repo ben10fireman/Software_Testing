@@ -100,10 +100,17 @@ public class ParkingFeeCalculator
             };
 
             fee = Math.Min(fee, dailyCap);
+
             if (checkOut.Hour >= 22)
                 {
                     fee += 2000m;
                 }
+                
+            if (checkIn.DayOfWeek == DayOfWeek.Saturday ||
+            checkIn.DayOfWeek == DayOfWeek.Sunday)
+            {
+                fee *= 1.2m;
+            }
 
             return new ParkingFeeResult
             {
