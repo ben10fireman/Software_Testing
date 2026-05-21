@@ -249,6 +249,20 @@ public async Task CheckOutAsync_NotificationFails_StillCompletesCheckout()
 
     #region CheckOut — Validation
     // Test check-out error scenarios for missing or invalid tickets
+    [Fact]
+        public async Task CheckOutAsync_InvalidTicket_ThrowsException()
+        {
+            // Arrange
+            _repoStub
+                .Setup(r => r.GetTicketByIdAsync("INVALID"))
+                .ReturnsAsync((ParkingTicket?)null);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+                _manager.CheckOutAsync(
+                    "INVALID",
+                    "012345678"));
+        }
     #endregion
 
     #region Verify Interaction Order
