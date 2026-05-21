@@ -232,6 +232,19 @@ public void CalculateFee_30Minutes_ReturnsFree()
 
     #region Edge Cases
     // Test invalid inputs and boundary conditions
+    [Fact]
+    public void CalculateFee_CheckOutBeforeCheckIn_ThrowsException()
+    {
+        var checkIn = new DateTime(2026, 3, 16, 12, 0, 0);
+        var checkOut = new DateTime(2026, 3, 16, 10, 0, 0);
+
+        Assert.Throws<ArgumentException>(() =>
+            _calculator.CalculateFee(
+                VehicleType.Car,
+                MembershipTier.Guest,
+                checkIn,
+                checkOut));
+    }
     #endregion
 
     #region Property-Based Tests
