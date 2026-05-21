@@ -195,6 +195,20 @@ public void CalculateFee_30Minutes_ReturnsFree()
 
     #region Membership Discounts
     // Test discount tiers and what amounts they apply to
+    [Fact]
+    public void CalculateFee_GoldMember_Gets25PercentDiscount()
+    {
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(2);
+
+        var result = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Gold,
+            checkIn,
+            checkOut);
+
+        Assert.Equal(1500m, result.TotalFee);
+    }
     #endregion
 
     #region Lost Ticket
