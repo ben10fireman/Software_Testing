@@ -93,6 +93,25 @@ public class ParkingSessionManagerTests
 
     #region CheckIn — Validation
     // Test check-in error scenarios and verify side effects
+    [Fact]
+        public async Task CheckInAsync_VehicleAlreadyCheckedIn_ThrowsException()
+        {
+            // Arrange
+            var existingTicket = new ParkingTicket
+            {
+                TicketId = "T-001"
+            };
+
+            _repoStub
+                .Setup(r => r.GetActiveTicketByPlateAsync("AA-1111"))
+                .ReturnsAsync(existingTicket);
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                _manager.CheckInAsync(
+                    "AA-1111",
+                    VehicleType.Car));
+        }
     #endregion
 
     #region CheckOut — Happy Path
