@@ -105,13 +105,17 @@ public class ParkingFeeCalculator
                 {
                     fee += 2000m;
                 }
-                
+
             if (checkIn.DayOfWeek == DayOfWeek.Saturday ||
             checkIn.DayOfWeek == DayOfWeek.Sunday)
             {
                 fee *= 1.2m;
             }
 
+            if (isHoliday)
+            {
+                fee *= 1.5m;
+            }
             return new ParkingFeeResult
             {
                 TotalFee = fee
