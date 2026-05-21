@@ -267,5 +267,52 @@ public async Task CheckOutAsync_NotificationFails_StillCompletesCheckout()
 
     #region Verify Interaction Order
     // Verify that dependencies are called in the correct sequence
+    [Fact]
+        public async Task CheckOutAsync_CallsDependenciesInCorrectOrder()
+        {
+            // Arrange
+            var sequence = new MockSequence();
+
+            var ticket = new ParkingTicket
+            {
+                TicketId = "T-001",
+                CheckInTime = new DateTime(2026, 3, 16, 10, 0, 0),
+                Vehicle = new Vehicle
+                {
+                    LicensePlate = "AA-1111",
+                    Type = VehicleType.Car
+                }
+            };
+
+            _repoStub
+                .InSequence(sequence)
+                .Setup(r => r.GetTicketByIdAsync("T-001"))
+                .ReturnsAsync(ticket);
+
+            _paymentStub
+                .InSequence(sequence)
+                .Setup(p => p.ProcessPaymentAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<decimal>()))
+                .ReturnsAsync(true);
+
+            _repoStub
+                .InSequence(sequence)
+                .Setup(r => r.UpdateTicketAsync(It.IsAny<ParkingTicket>()))
+                .Returns(Task.CompletedTask);
+
+            _dateTimeStub
+                .Setup(d => d.Now)
+                .Returns(new DateTime(2026, 3, 16, 12, 0, 0));
+
+            // Act
+            await _manager.CheckOutAsync(
+                "T-001",
+                "012345678");
+
+            // Assert
+            _paymentStub.VerifyAll();
+            _repoStub.VerifyAll();
+        }
     #endregion
 }
