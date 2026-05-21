@@ -202,6 +202,49 @@ public async Task CheckOutAsync_ValidTicket_ProcessesPayment()
 
     #region CheckOut — Notification Failure
     // Test what happens when sending the receipt fails
+    [Fact]
+public async Task CheckOutAsync_NotificationFails_StillCompletesCheckout()
+        {
+            // Arrange
+            var ticket = new ParkingTicket
+            {
+                TicketId = "T-001",
+                CheckInTime = new DateTime(2026, 3, 16, 10, 0, 0),
+                Vehicle = new Vehicle
+                {
+                    LicensePlate = "AA-1111",
+                    Type = VehicleType.Car
+                }
+            };
+
+            _repoStub
+                .Setup(r => r.GetTicketByIdAsync("T-001"))
+                .ReturnsAsync(ticket);
+
+            _paymentStub
+                .Setup(p => p.ProcessPaymentAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<decimal>()))
+                .ReturnsAsync(true);
+
+            _notificationStub
+                .Setup(n => n.SendReceiptAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<string>()))
+                .ThrowsAsync(new Exception());
+
+            _dateTimeStub
+                .Setup(d => d.Now)
+                .Returns(new DateTime(2026, 3, 16, 12, 0, 0));
+
+            // Act
+            var result = await _manager.CheckOutAsync(
+                "T-001",
+                "012345678");
+
+            // Assert
+            Assert.NotNull(result);
+        }
     #endregion
 
     #region CheckOut — Validation
