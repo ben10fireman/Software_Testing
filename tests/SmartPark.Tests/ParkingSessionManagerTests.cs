@@ -116,6 +116,49 @@ public class ParkingSessionManagerTests
 
     #region CheckOut — Happy Path
     // Test successful check-out with payment and notification
+    [Fact]
+public async Task CheckOutAsync_ValidTicket_ProcessesPayment()
+{
+    // Arrange
+  var ticket = new ParkingTicket
+    {
+        TicketId = "T-001",
+        CheckInTime = new DateTime(2026, 3, 16, 10, 0, 0),
+        Vehicle = new Vehicle
+        {
+            LicensePlate = "AA-1111",
+            Type = VehicleType.Car
+        }
+    };
+
+    _repoStub
+        .Setup(r => r.GetTicketByIdAsync("T-001"))
+        .ReturnsAsync(ticket);
+
+    _paymentStub
+        .Setup(p => p.ProcessPaymentAsync(
+            It.IsAny<string>(),
+            It.IsAny<decimal>()))
+        .ReturnsAsync(true);
+
+    _dateTimeStub
+        .Setup(d => d.Now)
+        .Returns(new DateTime(2026, 3, 16, 12, 30, 0));
+
+    // Act
+    var result = await _manager.CheckOutAsync(
+        "T-001",
+        "012345678");
+
+    // Assert
+    Assert.NotNull(result);
+
+        _paymentStub.Verify(
+        p => p.ProcessPaymentAsync(
+            "T-001",
+            It.IsAny<decimal>()),
+        Times.Once);
+}
     #endregion
 
     #region CheckOut — Payment Failure
