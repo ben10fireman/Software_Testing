@@ -163,6 +163,41 @@ public async Task CheckOutAsync_ValidTicket_ProcessesPayment()
 
     #region CheckOut — Payment Failure
     // Test behavior when the payment step fails
+    [Fact]
+        public async Task CheckOutAsync_PaymentFails_ThrowsException()
+        {
+            // Arrange
+            var ticket = new ParkingTicket
+            {
+                TicketId = "T-001",
+                CheckInTime = new DateTime(2026, 3, 16, 10, 0, 0),
+                Vehicle = new Vehicle
+                {
+                    LicensePlate = "AA-1111",
+                    Type = VehicleType.Car
+                }
+            };
+
+            _repoStub
+                .Setup(r => r.GetTicketByIdAsync("T-001"))
+                .ReturnsAsync(ticket);
+
+            _paymentStub
+                .Setup(p => p.ProcessPaymentAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<decimal>()))
+                .ReturnsAsync(false);
+
+            _dateTimeStub
+                .Setup(d => d.Now)
+                .Returns(new DateTime(2026, 3, 16, 12, 0, 0));
+
+            // Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                _manager.CheckOutAsync(
+                    "T-001",
+                    "012345678"));
+        }
     #endregion
 
     #region CheckOut — Notification Failure
