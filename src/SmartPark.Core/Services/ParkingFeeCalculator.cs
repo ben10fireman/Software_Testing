@@ -116,6 +116,16 @@ public class ParkingFeeCalculator
             {
                 fee *= 1.5m;
             }
+
+            decimal discount = membership switch
+            {
+                MembershipTier.Silver => 0.10m,
+                MembershipTier.Gold => 0.25m,
+                MembershipTier.Platinum => 0.40m,
+                _ => 0m
+            };
+
+            fee -= fee * discount;
             return new ParkingFeeResult
             {
                 TotalFee = fee
