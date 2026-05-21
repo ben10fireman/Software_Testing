@@ -157,6 +157,20 @@ public void CalculateFee_30Minutes_ReturnsFree()
 
     #region Weekend Surcharge
     // Test the percentage-based surcharge on specific days
+    [Fact]
+    public void CalculateFee_Weekend_Adds20Percent()
+    {
+        var checkIn = new DateTime(2026, 3, 21, 10, 0, 0); // Saturday
+        var checkOut = checkIn.AddHours(2);
+
+        var result = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        Assert.Equal(2400m, result.TotalFee);
+    }
     #endregion
 
     #region Holiday Surcharge
