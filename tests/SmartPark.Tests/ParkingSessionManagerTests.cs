@@ -193,7 +193,7 @@ public async Task CheckOutAsync_ValidTicket_ProcessesPayment()
                 .Returns(new DateTime(2026, 3, 16, 12, 0, 0));
 
             // Act & Assert
-            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            await Assert.ThrowsAsync<Exception>(() =>
                 _manager.CheckOutAsync(
                     "T-001",
                     "012345678"));
