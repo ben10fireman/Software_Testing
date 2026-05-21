@@ -105,18 +105,18 @@ public class ParkingFeeCalculator
                 {
                     fee += 2000m;
                 }
-
+            //weekend
             if (checkIn.DayOfWeek == DayOfWeek.Saturday ||
             checkIn.DayOfWeek == DayOfWeek.Sunday)
             {
                 fee *= 1.2m;
             }
-
+            //holiday
             if (isHoliday)
             {
                 fee *= 1.5m;
             }
-
+            //decimal
             decimal discount = membership switch
             {
                 MembershipTier.Silver => 0.10m,
@@ -126,6 +126,12 @@ public class ParkingFeeCalculator
             };
 
             fee -= fee * discount;
+            //lost ticket
+            if (isLostTicket)
+            {
+                fee += 20000m;
+            }
+
             return new ParkingFeeResult
             {
                 TotalFee = fee
