@@ -59,6 +59,36 @@ public class ParkingSessionManagerTests
 
     #region CheckIn — Happy Path
     // Test successful vehicle check-in and verify correct interactions
+        [Fact]
+        public async Task CheckInAsync_ValidVehicle_ReturnsTicket()
+        {
+            // Arrange
+            _membershipStub
+                .Setup(m => m.GetMembershipTier("AA-1111"))
+                .Returns(MembershipTier.Gold);
+
+            _repoStub
+                .Setup(r => r.GetActiveTicketByPlateAsync("AA-1111"))
+                .ReturnsAsync((ParkingTicket?)null);
+
+            _dateTimeStub
+                .Setup(d => d.Now)
+                .Returns(new DateTime(2026, 3, 16, 10, 0, 0));
+
+            // Act
+            var ticket = await _manager.CheckInAsync(
+                "AA-1111",
+                VehicleType.Car);
+
+            // Assert
+            Assert.NotNull(ticket);
+
+            Assert.Equal("AA-1111", ticket.Vehicle.LicensePlate);
+
+            _membershipStub.Verify(
+                m => m.GetMembershipTier("AA-1111"),
+                Times.Once);
+        }
     #endregion
 
     #region CheckIn — Validation
