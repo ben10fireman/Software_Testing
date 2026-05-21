@@ -250,5 +250,105 @@ public void CalculateFee_30Minutes_ReturnsFree()
     #region Property-Based Tests
     // Write at least 5 FsCheck properties that must hold for ALL valid inputs
     // You may need custom Arbitrary<T> for generating valid DateTime pairs
+    [Property]//Fee Never Negative
+    public void CalculateFee_FeeIsNeverNegative(int hours)
+    {
+        hours = Math.Abs(hours % 24);
+
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(hours);
+
+        var result = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        Assert.True(result.TotalFee >= 0);
+    }
+
+    [Property]//SUV Costs >= Car
+    public void CalculateFee_SUVCostsAtLeastCar(int hours)
+    {
+        hours = Math.Abs(hours % 24);
+
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(hours);
+
+        var carFee = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        var suvFee = _calculator.CalculateFee(
+            VehicleType.SUV,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        Assert.True(suvFee.TotalFee >= carFee.TotalFee);
+    }
+    [Property]//Gold Discount Never Higher Than Guest
+    public void CalculateFee_GoldMemberPaysLessOrEqual(int hours)
+    {
+        hours = Math.Abs(hours % 24);
+
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(hours);
+
+        var guestFee = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        var goldFee = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Gold,
+            checkIn,
+            checkOut);
+
+        Assert.True(goldFee.TotalFee <= guestFee.TotalFee);
+    }
+    [Property]//Lost Ticket Always Costs More
+    public void CalculateFee_LostTicketAlwaysHigher(int hours)
+    {
+        hours = Math.Abs(hours % 24);
+
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(hours);
+
+        var normal = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        var lost = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut,
+            true);
+
+        Assert.True(lost.TotalFee >= normal.TotalFee);
+    }
+    [Property]//Fee Never Exceeds Daily Cap Before Penalties
+    public void CalculateFee_CarFeeRespectsDailyCap(int hours)
+    {
+        hours = Math.Abs(hours % 48);
+
+        var checkIn = new DateTime(2026, 3, 16, 10, 0, 0);
+        var checkOut = checkIn.AddHours(hours);
+
+        var result = _calculator.CalculateFee(
+            VehicleType.Car,
+            MembershipTier.Guest,
+            checkIn,
+            checkOut);
+
+        Assert.True(result.TotalFee <= 30000m);
+    }
     #endregion
 }
