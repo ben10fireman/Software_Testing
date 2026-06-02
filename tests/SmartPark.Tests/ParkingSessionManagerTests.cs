@@ -266,7 +266,7 @@ public async Task CheckOutAsync_NotificationFails_StillCompletesCheckout()
     #endregion
 
     #region Verify Interaction Order
-    // Verify that dependencies are called in the correct sequence
+    // Verify that dependencies are called in the corr+ect sequence
     [Fact]
         public async Task CheckOutAsync_CallsDependenciesInCorrectOrder()
         {
